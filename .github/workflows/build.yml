@@ -21,22 +21,19 @@ jobs:
           java-version: '17'
 
       - name: 拉第三方 jar
-        run: bash scripts/fetch-libs.sh
-
-      - name: 补全 Android SDK 组件
-        run: |
-          SDKMGR="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$SDKMGR" ]; then
-            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
-            yes | "$SDKMGR" "platforms;android-34" "build-tools;35.0.0" >/dev/null || true
-          fi
-          ls "$ANDROID_SDK_ROOT/build-tools" "$ANDROID_SDK_ROOT/platforms"
+        run: curl -fsSL --retry 3 https://raw.githubusercontent.com/27468846/ZipFind/main/scripts/fetch-libs.sh -o f.sh && bash f.sh
 
       - name: 构建 APK
-        env:
-          ANDROID_SDK: ${{ env.ANDROID_SDK_ROOT }}
-          JDK17: ${{ env.JAVA_HOME }}
         run: |
+          set -x
+          export ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export JDK17="$JAVA_HOME"
+          echo "SDK=$ANDROID_SDK  JDK=$JDK17"
+          ls "$ANDROID_SDK/build-tools" "$ANDROID_SDK/platforms"
+          SDKMGR="$ANDROID_SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMGR" ] && [ ! -d "$ANDROID_SDK/platforms/android-34" ]; then
+            yes | "$SDKMGR" "platforms;android-34" >/dev/null || true
+          fi
           chmod +x ZipFindLite/build.sh
           bash ZipFindLite/build.sh
 
