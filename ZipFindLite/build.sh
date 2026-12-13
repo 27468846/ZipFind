@@ -56,7 +56,9 @@ fi
 "$BT/apksigner" sign --ks keystore.jks --ks-pass pass:zipfind123 \
   --key-pass pass:zipfind123 --ks-key-alias zipfind \
   --min-sdk-version 26 --out "$APP_NAME-$VER.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "$APP_NAME-$VER.apk" | head -4
+
+# verify 输出行数不定，| head 可能撞上 SIGPIPE（pipefail 下会让脚本失败），忽略
+("$BT/apksigner" verify --print-certs "$APP_NAME-$VER.apk" | head -4) || true
 
 echo "OK -> $APP_NAME-$VER.apk"
 ls -lh "$APP_NAME-$VER.apk"

@@ -1,5 +1,7 @@
 # ZipFind
 
+[![build](https://github.com/27468846/ZipFind/actions/workflows/build.yml/badge.svg)](https://github.com/27468846/ZipFind/actions/workflows/build.yml)
+
 在 Android 上**搜压缩包里的文件名**，点结果直接让 **MT 管理器**定位到那个压缩包。手机有 root 时还能搜 `Android/data`、`/data` 里的包。
 
 当前仓库是精简版 **ZipFind Lite**：只搜压缩包内部，外加一个系统级悬浮搜索框。
