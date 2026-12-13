@@ -1,0 +1,38 @@
+name: import2
+
+on:
+  push:
+    branches: [main]
+
+permissions: write-all
+
+jobs:
+  imp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 下载并铺开
+        run: |
+          set -x
+          curl -fL --retry 3 -o /tmp/src.zip "https://aka.doubaocdn.com/s/Bh0H75smnA"
+          ls -l /tmp/src.zip
+          file /tmp/src.zip || true
+          mkdir -p /tmp/x
+          unzip -o -q /tmp/src.zip -d /tmp/x
+          ls -la /tmp/x
+          cp -a /tmp/x/. .
+          rm -f .github/workflows/bootstrap.yml .github/workflows/import2.yml
+          ls -la
+
+      - name: 提交
+        if: always()
+        run: |
+          git config user.name "gh-bot"
+          git config user.email "bot@users.noreply.github.com"
+          { echo "import at $(date -u)"; ls -la; } > import-log.txt
+          git add -A
+          git commit -m "import sources (auto)" || true
+          git push || true
