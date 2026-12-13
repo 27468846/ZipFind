@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
 
       - name: 拉第三方 jar
-        run: curl -fsSL --retry 3 https://raw.githubusercontent.com/27468846/ZipFind/main/scripts/fetch-libs.sh -o f.sh && bash f.sh
+        run: bash scripts/fetch-libs.sh
 
       - name: 构建 APK
         run: |
