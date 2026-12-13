@@ -1,0 +1,12 @@
+# 构建产物
+build/
+*.apk
+*.idsig
+# 本地签名（CI 每次自己生成临时 keystore）
+*.jks
+*.keystore
+# 第三方 jar，用 scripts/fetch-libs.sh 拉
+**/libs/*.jar
+# 临时
+*.log
+.DS_Store
