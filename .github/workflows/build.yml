@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 拉第三方 jar
+        run: bash scripts/fetch-libs.sh
+
+      - name: 补全 Android SDK 组件
+        run: |
+          SDKMGR="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+            yes | "$SDKMGR" "platforms;android-34" "build-tools;35.0.0" >/dev/null || true
+          fi
+          ls "$ANDROID_SDK_ROOT/build-tools" "$ANDROID_SDK_ROOT/platforms"
+
+      - name: 构建 APK
+        env:
+          ANDROID_SDK: ${{ env.ANDROID_SDK_ROOT }}
+          JDK17: ${{ env.JAVA_HOME }}
+        run: |
+          chmod +x ZipFindLite/build.sh
+          bash ZipFindLite/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: ZipFindLite/*.apk
+          if-no-files-found: error
+
+      - name: 打 tag 时发 Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" ZipFindLite/ZipFindLite-*.apk \
+            --title "$GITHUB_REF_NAME" --generate-notes
